@@ -13,11 +13,12 @@ export default function Buy({variants}){
     setBusy(false);
   }
   const price=(pick??variants[0]).price;
+  const priced=!!Number(price.amount);
   return <div>
-    <p className="text-2xl">{Number(price.amount)?`${price.currencyCode} ${Number(price.amount)}`:'Price coming soon'}</p>
-    <div className="my-4 flex flex-wrap gap-2">{variants.map(v=><button key={v.id} disabled={!v.availableForSale} aria-pressed={pick?.id===v.id} onClick={()=>setPick(v)}
-      className="border px-4 py-2 disabled:opacity-30 aria-pressed:bg-[#c8ff1f] aria-pressed:text-black">{v.title}</button>)}</div>
-    <button onClick={add} disabled={busy||!Number(price.amount)} className="w-full bg-white p-3 text-black">{busy?'Adding…':'Add to cart'}</button>
+    <p className="text-2xl">{priced?`${price.currencyCode} ${Number(price.amount)}`:'Price coming soon'}</p>
+    <div className="my-4 flex flex-wrap gap-2" role="group" aria-label="Size">{variants.map(v=><button key={v.id} disabled={!v.availableForSale} aria-pressed={pick?.id===v.id} onClick={()=>setPick(v)}
+      className="btn3d border px-4 py-2 disabled:opacity-30 aria-pressed:bg-[#c8ff1f] aria-pressed:text-black">{v.title}</button>)}</div>
+    <button onClick={add} disabled={busy||!priced} className="btn3d w-full bg-white p-3 text-black disabled:opacity-40">{busy?'Adding…':'Add to cart'}</button>
     <p role="status" className="mt-2">{msg}</p>
   </div>
 }

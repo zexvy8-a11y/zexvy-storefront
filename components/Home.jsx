@@ -1,13 +1,17 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 
-const spots=[[7,9],[8,68],[70,8],[78,66],[26,6],[18,66],[60,3],[60,72]];
+const Hero3D=dynamic(()=>import('./Hero3D'),{ssr:false});
+
+const spots=[[7,9],[18,42],[70,8],[78,66],[26,6],[22,58],[60,3],[60,72]];
 const sides=[
-  {k:'drip',icons:['🔥','⚡','🛹','🎧','👟','🧢','👕','👖'],tag:'Fresh drop'},
-  {k:'klassy',icons:['👑','🕰️','🗝️','⛵','🎩','👔','🧥','👞'],tag:'Old money'}
+  {k:'drip',icons:['🔥','⚡','🛹','🎧','👟','🧢','👕','👖'],tag:'Fresh drop',label:'Shop Drip streetwear'},
+  {k:'klassy',icons:['👑','🕰️','🗝️','⛵','🎩','👔','🧥','👞'],tag:'Old money',label:'Shop Klassy old-money pieces'}
 ];
+const klassySpots=[[18,34],[8,68],[70,8],[78,66],[26,6],[18,66],[60,3],[60,72]];
 
 export default function Home(){
   const root=useRef(null);
@@ -21,12 +25,17 @@ export default function Home(){
     },root);
     return ()=>ctx.revert();
   },[]);
-  return <main ref={root} className="home">
-    {sides.map(s=><Link key={s.k} href={`/${s.k}`} className={`side ${s.k}`}>
-      <h2>{[...s.k.toUpperCase()].map((c,i)=><span key={i}>{c}</span>)}</h2>
-      {s.icons.map((c,i)=><i key={c} aria-hidden className="st" style={{top:spots[i][0]+'%',left:spots[i][1]+'%',animationDelay:-i*.5+'s'}}>{c}</i>)}
-      <i className="st tag">{s.tag}</i>
+  return <main id="content" ref={root} className="home">
+    {sides.map(s=><Link key={s.k} href={`/${s.k}`} className={`side ${s.k}`} aria-label={s.label}>
+      <div className="side-face">
+        <h2>{[...s.k.toUpperCase()].map((c,i)=><span key={i}>{c}</span>)}</h2>
+        {s.icons.map((c,i)=>{
+          const pos=(s.k==='klassy'?klassySpots:spots)[i];
+          return <i key={c} aria-hidden className={`st${pos[0]<25?' st-near-logo':''}`} style={{top:pos[0]+'%',left:pos[1]+'%',animationDelay:-i*.5+'s'}}>{c}</i>;
+        })}
+        <i className="st tag">{s.tag}</i>
+      </div>
     </Link>)}
-    <b className="logo">ZEXVY</b>
-  </main>
+    <Hero3D/>
+  </main>;
 }
