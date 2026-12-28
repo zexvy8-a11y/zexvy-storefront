@@ -1,0 +1,23 @@
+@import "tailwindcss";
+body{background:#0c0c0a;color:#eee6d6}
+.zig{animation:zig 1s linear infinite;background:repeating-linear-gradient(45deg,#c8ff1f 0 10px,#0c0c0a 10px 20px)}
+@keyframes zig{to{background-position:0 28.28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.home{display:flex;height:100dvh;overflow:hidden}
+.side{position:relative;flex:1;min-width:0;display:grid;place-content:center;overflow:hidden;transition:flex-grow .5s,filter .4s}
+.side:hover,.side:active{flex-grow:1.86}.home:has(.side:hover) .side:not(:hover){filter:brightness(.45)}
+.drip{background:#0c0c0a;color:#c8ff1f;font:900 italic min(15vw,30vh)/1 Impact,sans-serif}
+.klassy{background:#12264a;color:#eee6d6;font:400 min(9vw,20vh)/1 Georgia,serif;transition-duration:1.1s}
+.side h2 span{display:inline-block}
+.klassy::after{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:repeating-linear-gradient(45deg,#c8ff1f 0 10px,#0c0c0a 10px 20px);animation:zig 1s linear infinite}
+.st{position:absolute;font:400 clamp(20px,4vw,48px)/1 sans-serif;padding:6px;background:#fff;border-radius:12px;box-shadow:4px 5px 0 #c8ff1f;animation:wig 2.2s ease-in-out infinite alternate}
+.klassy .st{background:none;box-shadow:none;border:1px solid #b9a382;border-radius:50%;filter:sepia(.8);animation-duration:4.5s}
+.st.tag{top:88%;left:32%;font:700 14px sans-serif;color:#000;padding:6px 12px}.klassy .st.tag{color:#eee6d6}
+@keyframes wig{from{rotate:-9deg;translate:0 -6px}to{rotate:9deg;translate:0 8px}}
+.logo{position:fixed;top:14%;left:50%;translate:-50%;font:400 28px Impact,sans-serif;color:#fff;letter-spacing:.14em;text-shadow:0 2px 14px #000;pointer-events:none}
+.ring{position:relative;height:55vh;perspective:1100px;touch-action:pan-y;cursor:grab;user-select:none}
+.it{position:absolute;inset:0;margin:auto;width:min(60vw,320px);height:min(75vw,400px);max-height:100%;transition:transform .7s cubic-bezier(.2,.9,.2,1.1),opacity .5s}
+.it img,.blank{width:100%;height:100%;object-fit:contain;display:grid;place-items:center;filter:drop-shadow(0 24px 22px #000)}
+.blank{border:1px solid #fff5;background:#ffffff0d}
+.info{text-align:center;font-weight:700;margin:12px;animation:up .5s}
+@keyframes up{from{opacity:0;translate:0 20px}}
