@@ -2,17 +2,19 @@
 import {useRef} from 'react';
 import ProductViewer from './ProductViewer';
 import Tilt from './Tilt';
+import {useI18n} from './Locale';
 
 export default function ProductMedia({title,images,modelUrl}){
   const gallery=useRef(null), drag=useRef(null);
+  const {t}=useI18n();
   return <div>
     <ProductViewer modelUrl={modelUrl} images={images} title={title}/>
-    <p className="mt-4 mb-2 text-sm opacity-70">Photos</p>
+    <p className="mt-4 mb-2 text-sm opacity-70">{t('photos')}</p>
     <div
       ref={gallery}
       className="gallery flex snap-x snap-mandatory gap-3 overflow-x-auto"
       tabIndex={0}
-      aria-label={`${title} photos. Use arrow keys or swipe.`}
+      aria-label={t('photosHint',{title})}
       onKeyDown={e=>{
         if(e.key==='ArrowRight') gallery.current?.scrollBy({left:gallery.current.clientWidth,behavior:'smooth'});
         if(e.key==='ArrowLeft') gallery.current?.scrollBy({left:-gallery.current.clientWidth,behavior:'smooth'});

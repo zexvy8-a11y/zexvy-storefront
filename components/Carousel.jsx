@@ -1,14 +1,19 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Tilt from './Tilt';
+import {useI18n} from './Locale';
+import {formatPrice, productPrice} from '../lib/money';
 
 export default function Carousel({products}){
+  const {t}=useI18n();
   const [pos,setPos]=useState(0),start=useRef(null),router=useRouter(),n=products.length;
+  useEffect(()=>{setPos(0)},[products]);
   const go=d=>setPos(p=>((p+d)%n+n)%n);
-  const p=products[pos%n],price=Number(p.priceRange.minVariantPrice.amount);
+  const p=products[pos%n] || products[0];
+  if(!p) return null;
   return <section>
-    <div className="ring" tabIndex={0} aria-label="Products. Use arrow keys, Enter to open."
+    <div className="ring" tabIndex={0} aria-label={t('carousel')}
       onKeyDown={e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);if(e.key==='Enter')router.push(`/product/${p.handle}`)}}
       onPointerDown={e=>{start.current={x:e.clientX,i:e.target.closest('[data-i]')?.dataset.i};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerUp={e=>{const s=start.current;if(!s)return;const d=e.clientX-s.x;
@@ -24,10 +29,10 @@ export default function Carousel({products}){
           {o===0?<Tilt max={12}>{card}</Tilt>:card}
         </div>})}
     </div>
-    <div key={p.id} className="info" aria-live="polite"><p>{p.title}</p><p>{!p.availableForSale?'Sold out':price?`SAR ${price}`:'Price coming soon'}</p></div>
+    <div key={p.id} className="info" aria-live="polite"><p>{p.title}</p><p>{!p.availableForSale?t('soldOut'):formatPrice(productPrice(p), t('priceSoon'))}</p></div>
     <div className="flex justify-center gap-3">
-      <button className="btn3d border px-6 py-2" onClick={()=>go(-1)} aria-label="Previous product">‹</button>
-      <button className="btn3d border px-6 py-2" onClick={()=>go(1)} aria-label="Next product">›</button>
+      <button className="btn3d border px-6 py-2" onClick={()=>go(-1)} aria-label={t('prev')}>‹</button>
+      <button className="btn3d border px-6 py-2" onClick={()=>go(1)} aria-label={t('next')}>›</button>
     </div>
   </section>
 }
