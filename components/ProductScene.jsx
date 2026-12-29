@@ -3,7 +3,7 @@ import {Suspense,useEffect,useMemo,useState} from 'react';
 import {Canvas} from '@react-three/fiber';
 import {useLoader} from '@react-three/fiber';
 import {Bounds,Center,ContactShadows,OrbitControls,useGLTF} from '@react-three/drei';
-import {CanvasTexture,SRGBColorSpace,TextureLoader} from 'three';
+import {ACESFilmicToneMapping,CanvasTexture,SRGBColorSpace,TextureLoader} from 'three';
 import Catch3D from './Catch3D';
 
 function PlaceholderCard({title}){
@@ -75,11 +75,12 @@ function GltfModel({url}){
 
 function Stage({modelUrl,images,title,reduce,mobile,onModelFail}){
   return <>
-    <ambientLight intensity={0.95}/>
-    <hemisphereLight args={['#fff6e0','#12264a',0.55]}/>
-    <directionalLight position={[4,5,6]} intensity={1.45}/>
-    <directionalLight position={[-4,1,3]} intensity={0.55} color="#c8ff1f"/>
-    <directionalLight position={[0,0,-4]} intensity={0.35} color="#eee6d6"/>
+    <ambientLight intensity={mobile?1.9:1.55}/>
+    <hemisphereLight args={['#fffdf6','#2a4570',mobile?1.15:0.9]}/>
+    <directionalLight position={[3,4,7]} intensity={mobile?2.8:2.25}/>
+    <directionalLight position={[-4,1,3]} intensity={mobile?1.05:0.8} color="#c8ff1f"/>
+    <directionalLight position={[0,2,-4]} intensity={mobile?0.85:0.6} color="#eee6d6"/>
+    <pointLight position={[0,0.6,3.6]} intensity={mobile?1.45:0.95} color="#fff8ea"/>
     <Suspense fallback={null}>
       {modelUrl
         ? <Catch3D fallback={<PhotoFallback images={images} title={title} onFail={onModelFail}/>}>
@@ -114,7 +115,7 @@ export default function ProductScene({modelUrl,images,title,reduce,mobile}){
   return <Canvas
     dpr={mobile?[1,1.25]:[1,1.6]}
     camera={{position:[0,0.1,3.4],fov:40}}
-    gl={{antialias:!mobile,alpha:true,powerPreference:mobile?'low-power':'high-performance'}}
+    gl={{antialias:!mobile,alpha:true,powerPreference:mobile?'low-power':'high-performance',toneMapping:ACESFilmicToneMapping,toneMappingExposure:mobile?1.95:1.5}}
     frameloop={reduce?'demand':'always'}
     style={{width:'100%',height:'100%',touchAction:'none'}}
   >

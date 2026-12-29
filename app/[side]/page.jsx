@@ -1,24 +1,33 @@
-import Carousel from '../../components/Carousel';
+import CollectionView from '../../components/CollectionView';
 import Parallax from '../../components/Parallax';
 import {notFound} from 'next/navigation';
-import {getProducts} from '../../lib/shopify';
+import {getCollection} from '../../lib/shopify';
+import {getI18n} from '../../lib/locale';
 
-export async function generateMetadata({params}){
-  const {side}=await params;
-  if(!['drip','klassy'].includes(side)) return {title:'Collection'};
-  return {title:side==='drip'?'Drip':'Klassy',description:side==='drip'?'Drip streetwear from Zexvy in Riyadh.':'Klassy old-money pieces from Zexvy in Riyadh.'};
+export async function generateMetadata({params}) {
+  const {side} = await params;
+  const collection = await getCollection(side);
+  if (!collection) return {title: 'Collection'};
+  const title = collection.title || side;
+  return {
+    title,
+    description: collection.description || `${title} from Zexvy in Riyadh.`,
+    openGraph: collection.image?.url ? {images: [{url: collection.image.url, alt: collection.image.altText || title}]} : undefined
+  };
 }
 
-export default async function Collection({params}){
-  const {side}=await params;
-  if(!['drip','klassy'].includes(side)) notFound();
-  const products=await getProducts(side);
+export default async function Collection({params}) {
+  const {side} = await params;
+  const collection = await getCollection(side);
+  if (!collection) notFound();
+  const {t} = await getI18n();
+  const klassy = side === 'klassy';
   return <Parallax>
-    <main id="content" className={`collection min-h-dvh p-5 pt-20 ${side==='klassy'?'bg-[#12264a] font-serif':''}`}>
+    <main id="content" className={`collection min-h-dvh p-5 pt-28 ${klassy ? 'bg-[#12264a] font-serif' : ''}`}>
       <div className="parallax-orb" data-depth="18" aria-hidden="true"/>
-      <h1 className="my-6 text-5xl uppercase">{side}</h1>
-      {!products.length && <p>No products yet. Add some to the “{side}” collection in Shopify.</p>}
-      {!!products.length && <Carousel products={products}/>}
+      <h1 className="my-6 text-5xl uppercase">{collection.title || side}</h1>
+      {!collection.products.length && <p>{t('noProducts')} {t('addCollection', {name: side})}</p>}
+      {!!collection.products.length && <CollectionView products={collection.products}/>}
     </main>
   </Parallax>;
 }
